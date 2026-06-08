@@ -22,3 +22,12 @@ create_superuser:
 
 seed:
 	docker compose exec api python manage.py seed
+
+test:
+	docker compose exec api pytest
+
+linter:
+	docker compose exec api ruff check . --fix
+
+format:
+	docker compose exec api ruff format .

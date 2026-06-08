@@ -1,17 +1,20 @@
-from authentication.serializers import ForgotPasswordSerializer, LoginSerializer, ProfileSerializer, SingupSerializer
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from authentication.models import Candidate, Experience, User
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import Group
 from django.db import IntegrityError, transaction
-from django.contrib.auth import authenticate, login, logout
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
-from rest_framework.permissions import AllowAny
+from rest_framework import status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from authentication.models import Candidate, Experience, User
+from authentication.serializers import LoginSerializer, ProfileSerializer, SingupSerializer
 
 
 class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def get(self, request):
         if not request.user.is_authenticated:
             return Response(status=status.HTTP_401_UNAUTHORIZED)
@@ -26,6 +29,8 @@ class MeView(APIView):
 
 
 class ProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def get(self, request):
         if not request.user.is_authenticated:
             return Response(status=status.HTTP_401_UNAUTHORIZED)
@@ -45,21 +50,23 @@ class ProfileView(APIView):
             except Candidate.DoesNotExist:
                 return Response({"message": "Perfil de candidato não encontrado."}, status=status.HTTP_404_NOT_FOUND)
 
-            response.update({
-                "last_education": candidate.last_education,
-                "salary_expectation": candidate.salary_expectation,
-                "experiences": [
-                    {
-                        "company_name": experience.company_name,
-                        "position": experience.position,
-                        "description": experience.description,
-                        "start_date": experience.start_date,
-                        "end_date": experience.end_date,
-                        "current": experience.current,
-                    }
-                    for experience in candidate.experiences.all()
-                ],
-            })
+            response.update(
+                {
+                    "last_education": candidate.last_education,
+                    "salary_expectation": candidate.salary_expectation,
+                    "experiences": [
+                        {
+                            "company_name": experience.company_name,
+                            "position": experience.position,
+                            "description": experience.description,
+                            "start_date": experience.start_date,
+                            "end_date": experience.end_date,
+                            "current": experience.current,
+                        }
+                        for experience in candidate.experiences.all()
+                    ],
+                }
+            )
 
         return Response(response, status=status.HTTP_200_OK)
 
@@ -109,15 +116,17 @@ class ProfileView(APIView):
 
 
 class RegisterView(APIView):
+    permission_classes = [AllowAny]
+
     def post(self, request):
         serializer = SingupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         serialized_data = serializer.validated_data
 
-        user_type = serialized_data['user_type']
-        email = serialized_data['email']
-        password = serialized_data['password']
+        user_type = serialized_data["user_type"]
+        email = serialized_data["email"]
+        password = serialized_data["password"]
 
         with transaction.atomic():
             try:
@@ -125,18 +134,18 @@ class RegisterView(APIView):
                     username=email,
                     email=email,
                     password=password,
-                    first_name=serialized_data.get('company_name', '') if user_type == 'company' else '',
+                    first_name=serialized_data.get("company_name", "") if user_type == "company" else "",
                 )
             except IntegrityError:
-                return Response({'message': 'Usuário já existe.'}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"message": "Usuário já existe."}, status=status.HTTP_400_BAD_REQUEST)
 
             group, _ = Group.objects.get_or_create(name=user_type)
             user.groups.add(group)
 
-            if user_type == 'candidate':
-                salary_expectation = serialized_data.get('salary_expectation')
-                last_education = serialized_data.get('last_education')
-                experiences = serialized_data.get('experiences', [])
+            if user_type == "candidate":
+                salary_expectation = serialized_data.get("salary_expectation")
+                last_education = serialized_data.get("last_education")
+                experiences = serialized_data.get("experiences", [])
 
                 candidate = Candidate.objects.create(user=user, salary_expectation=salary_expectation, last_education=last_education)
 
@@ -144,34 +153,35 @@ class RegisterView(APIView):
                     for exp in experiences:
                         try:
                             Experience.objects.create(
-                                company_name=exp.get('company_name'),
-                                position=exp.get('position'),
-                                description=exp.get('description'),
-                                start_date=exp.get('start_date'),
-                                end_date=exp.get('end_date'),
-                                current=exp.get('current', False),
-                                candidate=candidate
+                                company_name=exp.get("company_name"),
+                                position=exp.get("position"),
+                                description=exp.get("description"),
+                                start_date=exp.get("start_date"),
+                                end_date=exp.get("end_date"),
+                                current=exp.get("current", False),
+                                candidate=candidate,
                             )
                         except IntegrityError:
-                            return Response({'message': 'Erro ao criar experiências, verifique os dados informados.'}, status=status.HTTP_400_BAD_REQUEST)
+                            return Response(
+                                {"message": "Erro ao criar experiências, verifique os dados informados."}, status=status.HTTP_400_BAD_REQUEST
+                            )
 
         login(request, user)
 
-        return Response({'message': 'Usuário criado com sucesso!'}, status=status.HTTP_201_CREATED)
+        return Response({"message": "Usuário criado com sucesso!"}, status=status.HTTP_201_CREATED)
 
 
 @method_decorator(csrf_exempt, name="dispatch")
 class LoginView(APIView):
-    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        email = serializer.validated_data['email']
-        password = serializer.validated_data['password']
-        user_type = serializer.validated_data['user_type']
+        email = serializer.validated_data["email"]
+        password = serializer.validated_data["password"]
+        user_type = serializer.validated_data["user_type"]
 
         user = authenticate(
             request,
@@ -203,46 +213,31 @@ class LoginView(APIView):
         return Response({"message": "Logout realizado com sucesso!"}, status=status.HTTP_200_OK)
 
 
-class ForgotPasswordView(APIView):
-    def post(self, request):
-        serializer = ForgotPasswordSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        email = serializer.validated_data['email']
-        new_password = serializer.validated_data['password']
-
-        try:
-            user = User.objects.get(email=email)
-            user.set_password(new_password)
-            user.save()
-            return Response({'message': 'Senha atualizada com sucesso!'}, status=status.HTTP_200_OK)
-        except User.DoesNotExist:
-            return Response({'message': 'Usuário não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
-
-
 class ExperienceView(APIView):
+    permission_classes = [IsAuthenticated]
+
     def get(self, request):
-        candidate_id = request.GET.get('candidate_id')
+        candidate_id = request.GET.get("candidate_id")
 
         if not candidate_id:
-            return Response({'message': 'ID do candidato é obrigatório.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"message": "ID do candidato é obrigatório."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            candidate = Candidate.objects.prefetch_related('experiences').get(id=candidate_id)
+            candidate = Candidate.objects.prefetch_related("experiences").get(id=candidate_id)
         except Candidate.DoesNotExist:
-            return Response({'message': 'Candidato não encontrado.'}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"message": "Candidato não encontrado."}, status=status.HTTP_404_NOT_FOUND)
 
         experiences_data = [
             {
-                'id': exp.id,
-                'company_name': exp.company_name,
-                'position': exp.position,
-                'description': exp.description,
-                'start_date': exp.start_date,
-                'end_date': exp.end_date,
-                'current': exp.current,
+                "id": exp.id,
+                "company_name": exp.company_name,
+                "position": exp.position,
+                "description": exp.description,
+                "start_date": exp.start_date,
+                "end_date": exp.end_date,
+                "current": exp.current,
             }
             for exp in candidate.experiences.all()
         ]
 
-        return Response({'experiences': experiences_data}, status=status.HTTP_200_OK)
+        return Response({"experiences": experiences_data}, status=status.HTTP_200_OK)

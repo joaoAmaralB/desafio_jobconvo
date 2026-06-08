@@ -1,5 +1,6 @@
-from utils.enums import EDUCATION_LEVELS
 from rest_framework import serializers
+
+from utils.enums import EDUCATION_LEVELS
 
 
 class ExperienceSerializer(serializers.Serializer):
@@ -14,7 +15,7 @@ class ExperienceSerializer(serializers.Serializer):
 class SingupSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField()
-    user_type = serializers.ChoiceField(choices=[('candidate', 'Candidate'), ('company', 'Company')])
+    user_type = serializers.ChoiceField(choices=[("candidate", "Candidate"), ("company", "Company")])
     company_name = serializers.CharField(required=False)
     salary_expectation = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
     last_education = serializers.ChoiceField(choices=EDUCATION_LEVELS, required=False)
@@ -36,12 +37,7 @@ class SingupSerializer(serializers.Serializer):
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField()
-    user_type = serializers.ChoiceField(choices=[('candidate', 'Candidate'), ('company', 'Company')])
-
-
-class ForgotPasswordSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    password = serializers.CharField()
+    user_type = serializers.ChoiceField(choices=[("candidate", "Candidate"), ("company", "Company")])
 
 
 class ProfileSerializer(serializers.Serializer):

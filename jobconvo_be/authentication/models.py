@@ -1,10 +1,12 @@
-from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.db import models
+
 from utils.enums import EDUCATION_LEVELS
 
 
 class User(AbstractUser):
     pass
+
 
 class Candidate(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -18,5 +20,5 @@ class Experience(models.Model):
     description = models.TextField()
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
-    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name='experiences')
+    candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name="experiences")
     current = models.BooleanField(default=False)

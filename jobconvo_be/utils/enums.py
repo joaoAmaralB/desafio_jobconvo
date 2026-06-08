@@ -1,6 +1,5 @@
 from enum import Enum
 
-
 EDUCATION_LEVELS = [
     ("Ensino Fundamental", "Ensino Fundamental"),
     ("Ensino Médio", "Ensino Médio"),
@@ -33,10 +32,12 @@ SALARY_WEIGHTS = {
     "Acima de R$ 3.000,00": 4,
 }
 
-class JobPostingStatus(Enum):
-    OPEN = 'Aberta'
-    CONCLUDED = 'Concluída'
-    CANCELED = 'Cancelada'
 
-COMPANY_TYPE = 'company'
-CANDIDATE_TYPE = 'candidate'
+class JobPostingStatus(Enum):
+    OPEN = "Aberta"
+    CONCLUDED = "Concluída"
+    CANCELED = "Cancelada"
+
+
+COMPANY_TYPE = "company"
+CANDIDATE_TYPE = "candidate"

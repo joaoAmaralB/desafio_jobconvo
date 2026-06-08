@@ -6,38 +6,69 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('authentication', '0001_initial'),
+        ("authentication", "0001_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='JobPosting',
+            name="JobPosting",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=255)),
-                ('requisites', models.TextField()),
-                ('required_education', models.CharField(choices=[('Ensino Fundamental', 'Ensino Fundamental'), ('Ensino Médio', 'Ensino Médio'), ('Tecnólogo', 'Tecnólogo'), ('Ensino Superior', 'Ensino Superior'), ('Pós / MBA / Mestrado', 'Pós / MBA / Mestrado'), ('Doutorado', 'Doutorado')], max_length=255)),
-                ('salary_range', models.CharField(choices=[('Até R$ 1.000,00', 'Até R$ 1.000,00'), ('De R$ 1.000,00 a R$ 2.000,00', 'De R$ 1.000,00 a R$ 2.000,00'), ('De R$ 2.000,00 a R$ 3.000,00', 'De R$ 2.000,00 a R$ 3.000,00'), ('Acima de R$ 3.000,00', 'Acima de R$ 3.000,00')], max_length=255)),
-                ('status', models.CharField(choices=[('Aberta', 'OPEN'), ('Concluída', 'CONCLUDED'), ('Cancelada', 'CANCELED')], default='Aberta', max_length=255)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('company', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='job_postings', to=settings.AUTH_USER_MODEL)),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("title", models.CharField(max_length=255)),
+                ("requisites", models.TextField()),
+                (
+                    "required_education",
+                    models.CharField(
+                        choices=[
+                            ("Ensino Fundamental", "Ensino Fundamental"),
+                            ("Ensino Médio", "Ensino Médio"),
+                            ("Tecnólogo", "Tecnólogo"),
+                            ("Ensino Superior", "Ensino Superior"),
+                            ("Pós / MBA / Mestrado", "Pós / MBA / Mestrado"),
+                            ("Doutorado", "Doutorado"),
+                        ],
+                        max_length=255,
+                    ),
+                ),
+                (
+                    "salary_range",
+                    models.CharField(
+                        choices=[
+                            ("Até R$ 1.000,00", "Até R$ 1.000,00"),
+                            ("De R$ 1.000,00 a R$ 2.000,00", "De R$ 1.000,00 a R$ 2.000,00"),
+                            ("De R$ 2.000,00 a R$ 3.000,00", "De R$ 2.000,00 a R$ 3.000,00"),
+                            ("Acima de R$ 3.000,00", "Acima de R$ 3.000,00"),
+                        ],
+                        max_length=255,
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[("Aberta", "OPEN"), ("Concluída", "CONCLUDED"), ("Cancelada", "CANCELED")], default="Aberta", max_length=255
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("company", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="job_postings", to=settings.AUTH_USER_MODEL)),
             ],
         ),
         migrations.CreateModel(
-            name='Application',
+            name="Application",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('application_date', models.DateTimeField(auto_now_add=True)),
-                ('candidate', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='applications', to='authentication.candidate')),
-                ('job_posting', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='applications', to='hiring.jobposting')),
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("application_date", models.DateTimeField(auto_now_add=True)),
+                (
+                    "candidate",
+                    models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="applications", to="authentication.candidate"),
+                ),
+                ("job_posting", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="applications", to="hiring.jobposting")),
             ],
             options={
-                'constraints': [models.UniqueConstraint(fields=('candidate', 'job_posting'), name='unique_application')],
+                "constraints": [models.UniqueConstraint(fields=("candidate", "job_posting"), name="unique_application")],
             },
         ),
     ]

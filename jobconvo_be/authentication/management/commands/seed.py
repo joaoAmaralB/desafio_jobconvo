@@ -35,9 +35,7 @@ def add_months(dt, months):
 
 def get_seed_months():
     start = timezone.make_aware(datetime(2026, 1, 1, 0, 0, 0))
-    now = timezone.localtime(timezone.now()).replace(
-        day=1, hour=0, minute=0, second=0, microsecond=0
-    )
+    now = timezone.localtime(timezone.now()).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
     months = []
     current = start
@@ -168,13 +166,9 @@ class Command(BaseCommand):
                     Experience.objects.create(candidate=candidate, **experience)
 
                 action = "criado" if created else "atualizado"
-                self.stdout.write(
-                    self.style.SUCCESS(f"Candidato {i + 1} {action}: {user.email}")
-                )
+                self.stdout.write(self.style.SUCCESS(f"Candidato {i + 1} {action}: {user.email}"))
 
-            self.stdout.write(
-                self.style.SUCCESS("Criando vagas e candidaturas de desenvolvimento...")
-            )
+            self.stdout.write(self.style.SUCCESS("Criando vagas e candidaturas de desenvolvimento..."))
             JobPosting.objects.filter(company__in=company_users).delete()
 
             requisites = [
@@ -232,9 +226,7 @@ class Command(BaseCommand):
                 """,
             ]
 
-            postings_by_month = {
-                month_index: [] for month_index in range(len(seed_months))
-            }
+            postings_by_month = {month_index: [] for month_index in range(len(seed_months))}
             company_postings_by_month = {}
 
             for company_index, company in enumerate(company_users):
@@ -268,13 +260,9 @@ class Command(BaseCommand):
                         job_posting.status = status
                         job_posting.company = company
                         job_posting.save()
-                        JobPosting.objects.filter(id=job_posting.id).update(
-                            created_at=posting_created_at
-                        )
+                        JobPosting.objects.filter(id=job_posting.id).update(created_at=posting_created_at)
                         postings_by_month[month_index].append(job_posting)
-                        company_postings_by_month[(company_index, month_index)].append(
-                            job_posting
-                        )
+                        company_postings_by_month[(company_index, month_index)].append(job_posting)
 
             for candidate_user in candidate_users:
                 for month_index, seed_month in enumerate(seed_months):
@@ -302,9 +290,7 @@ class Command(BaseCommand):
 
             for company_index, _company in enumerate(company_users):
                 for month_index, seed_month in enumerate(seed_months):
-                    monthly_company_postings = company_postings_by_month[
-                        (company_index, month_index)
-                    ]
+                    monthly_company_postings = company_postings_by_month[(company_index, month_index)]
                     company_applications_count = rng.randint(
                         MIN_APPLICATIONS_PER_COMPANY_MONTH,
                         MAX_APPLICATIONS_PER_COMPANY_MONTH,
@@ -313,9 +299,7 @@ class Command(BaseCommand):
                     for application_index in range(company_applications_count):
                         application, _ = Application.objects.get_or_create(
                             candidate=rng.choice(candidate_users),
-                            job_posting=monthly_company_postings[
-                                application_index % len(monthly_company_postings)
-                            ],
+                            job_posting=monthly_company_postings[application_index % len(monthly_company_postings)],
                         )
                         application.application_date = seed_month.replace(
                             day=rng.randint(1, 24),
