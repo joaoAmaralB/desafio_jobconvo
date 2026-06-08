@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build: .
+    stdin_open: true
+    tty: true
+    ports:
+      - "5173:5173"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - node-modules:/app/node_modules
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  node-modules:
